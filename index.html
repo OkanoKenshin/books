@@ -6,7 +6,7 @@
 <title>手放す本の一覧</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#ffffff;--ink:#14110f;--sub:#5b5f66;--line:#e1e3e8;--panel:#f3f4f7;--acc:#1d2bd8;--ok:#1f6f4a}
 @media (prefers-color-scheme:dark){:root{--bg:#0d0e18;--ink:#ecebf2;--sub:#a0a3b1;--line:#2a2c3b;--panel:#171927;--acc:#8f99ff;--ok:#5fd39a}}
@@ -14,7 +14,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1120px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 140px}
 header{border-top:3px solid var(--ink);padding-top:18px;margin-bottom:26px}
-h1{font:600 clamp(28px,4.4vw,44px)/1.15 "Noto Serif JP",serif;margin:0 0 12px;text-wrap:balance}
+h1{font:700 clamp(28px,4.4vw,44px)/1.2 "Noto Sans JP",sans-serif;margin:0 0 12px;text-wrap:balance}
 .lead{max-width:68ch;margin:0 0 10px;color:var(--ink)}
 .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:18px 0 0;padding:0;list-style:none;counter-reset:s}
 .how li{background:var(--panel);border-radius:10px;padding:12px 14px;font-size:14px}
@@ -61,6 +61,7 @@ dialog::backdrop{background:rgba(10,10,20,.6)}
 .closed{background:var(--panel);border-radius:10px;padding:14px;margin:0 0 16px;font-size:14px}
 button:focus-visible,input:focus-visible,textarea:focus-visible,label.pick:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 footer{margin-top:40px;font-size:13px;color:var(--sub)}
+button,input,textarea,select{font-family:"Noto Sans JP",sans-serif}
 .price{margin:2px 0 6px;font-weight:700;font-size:1.05em}
 </style>
 </head>
