@@ -3,162 +3,504 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>手放す本の一覧</title>
+<title>手放す物の一覧</title>
 <meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#ffffff;--ink:#14110f;--sub:#5b5f66;--line:#e1e3e8;--panel:#f3f4f7;--acc:#1d2bd8;--ok:#1f6f4a}
-@media (prefers-color-scheme:dark){:root{--bg:#0d0e18;--ink:#ecebf2;--sub:#a0a3b1;--line:#2a2c3b;--panel:#171927;--acc:#8f99ff;--ok:#5fd39a}}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1120px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 140px}
-header{border-top:3px solid var(--ink);padding-top:18px;margin-bottom:26px}
-h1{font:700 clamp(28px,4.4vw,44px)/1.2 "Noto Sans JP",sans-serif;margin:0 0 12px;text-wrap:balance}
-.lead{max-width:68ch;margin:0 0 10px;color:var(--ink)}
-.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:18px 0 0;padding:0;list-style:none;counter-reset:s}
-.how li{background:var(--panel);border-radius:10px;padding:12px 14px;font-size:14px}
-.how b{display:block;color:var(--acc);font-size:13px;margin-bottom:2px}
-.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:24px 0 16px}
-.tools input{flex:1 1 260px;font:16px "Noto Sans JP",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
-.tools span{font-size:14px;color:var(--sub)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px}
-.card{border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
-.card.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
-.cover{aspect-ratio:3/4;background:var(--panel);border:0;padding:0;cursor:zoom-in;display:block;width:100%;position:relative}
-.cover img{width:100%;height:100%;object-fit:cover;display:block}
-.cover .pc{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;border-radius:999px;padding:2px 10px}
-.body{padding:14px 14px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
-.body h2{font-size:16px;line-height:1.45;margin:0}
-.state{font-size:13px;color:var(--sub);white-space:pre-line;margin:0;flex:1}
-.wants{font-size:13px;font-weight:700;color:var(--acc);min-height:1.2em}
-.mine{font-size:13px;color:var(--ok);font-weight:700}
-.pick{display:flex;align-items:center;justify-content:center;gap:8px;font:600 15px "Noto Sans JP",sans-serif;border:1px solid var(--ink);border-radius:8px;min-height:46px;cursor:pointer;background:var(--bg);color:var(--ink)}
-.pick input{width:20px;height:20px;accent-color:var(--acc)}
-.card.sel .pick{background:var(--acc);border-color:var(--acc);color:#fff}
-.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;z-index:5}
-.bar p{margin:0;font-size:15px}
-.btn{font:700 16px "Noto Sans JP",sans-serif;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:12px 22px;min-height:48px;cursor:pointer}
-.btn:disabled{opacity:.4;cursor:default}
-.btn.sec{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
-dialog{border:0;border-radius:14px;padding:0;max-width:min(560px,94vw);width:100%;background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:rgba(10,10,20,.6)}
-.dl{padding:22px}
-.dl h3{margin:0 0 10px;font-size:20px}
-.dl ul{margin:0 0 14px;padding-left:20px;font-size:14px}
-.dl label{display:block;font-size:14px;font-weight:500;margin:12px 0 6px}
-.dl input,.dl textarea{width:100%;font:16px "Noto Sans JP",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
-.dl .note{font-size:13px;color:var(--sub);margin:8px 0 0}
-.dl .row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
-.err{color:#d0021b;font-size:14px;margin:10px 0 0}.err:empty{display:none}
-.gal{max-width:min(1000px,96vw);background:#0b0b0f;color:#fff}
-.gal .top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;gap:10px}
-.gal .top b{font-size:15px}
-.strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:0}
-.strip img{flex:0 0 100%;width:100%;max-height:78vh;object-fit:contain;scroll-snap-align:center;background:#0b0b0f}
-.gnav{display:flex;justify-content:space-between;padding:10px 14px}
-.gnav button,.x{font:600 15px "Noto Sans JP",sans-serif;background:#26262e;color:#fff;border:0;border-radius:8px;min-height:44px;padding:8px 16px;cursor:pointer}
-.closed{background:var(--panel);border-radius:10px;padding:14px;margin:0 0 16px;font-size:14px}
-button:focus-visible,input:focus-visible,textarea:focus-visible,label.pick:focus-within{outline:3px solid var(--acc);outline-offset:2px}
-footer{margin-top:40px;font-size:13px;color:var(--sub)}
-button,input,textarea,select{font-family:"Noto Sans JP",sans-serif}
-.price{margin:2px 0 6px;font-weight:700;font-size:1.05em}
+/*
+  DayMeter Swiss — 値(reference/tokens.json と同じもの)を CSS 変数にしたもの。
+  HTML を作るときは、この後に components.css を続けて <style> に入れる。
+  テーマは明るい 1 つだけ。ダーク用の値は無い(端末がダークでも明るい地のまま)。
+*/
+@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Color+Emoji&display=swap");
+
+:root {
+  color-scheme: light;
+
+  /* 地と文字 */
+  --bg: #faf9f5;
+  --ink: #14161f;
+  --muted: #727067;
+  --faint: #aaa69a;
+  --hair: #cfcabd;
+  --scrim: #faf9f5bd;
+  --press: #14161f14;
+
+  /* 状態の塗り(ゲージ・■) */
+  --state-ok: #2f9e6b;
+  --state-mid: #e8a317;
+  --state-low: #ff5b14;
+  --state-crit: #d83626;
+  --state-idle: #a29e93;
+
+  /* 状態を文字で出すとき */
+  --state-ok-text: #227a51;
+  --state-mid-text: #9a6600;
+  --state-low-text: #c9420b;
+  --state-crit-text: #b8281b;
+  --state-idle-text: #6f6c63;
+
+  /* 状態の色で塗った上の文字(赤の上だけ白) */
+  --on-state: #14161f;
+  --on-crit: #ffffff;
+
+  /* ゲージの空き */
+  --track: #14161f09;
+  --track-dot: #14161f38;
+
+  /* 余白 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 14px;
+  --gutter: 20px;
+  --gutter-portrait: 18px;
+
+  /* 形と線 */
+  --radius-none: 0px;
+  --line: 1px;
+  --line-strong: 2px;
+
+  /* 決まった大きさ */
+  --control-height: 44px;
+  --rail-button: 36px;
+  --tag-size: 22px;
+  --state-square: 6px;
+  --gauge-height: 76px;
+  --side-column: 244px;
+  --drawer-width: 290px;
+
+  /* 書体 */
+  --font-num: "Inter Tight", "Noto Sans JP", system-ui, sans-serif;
+  --font-jp: "Noto Sans JP", "Hiragino Sans", system-ui, sans-serif;
+}
+
+/* 文字のスタイル(reference/tokens.json の type.groups) */
+.num-hero   { font: 500 104px/1 var(--font-num); letter-spacing: -0.055em; font-variant-numeric: tabular-nums; }
+.num-widget { font: 500 40px/1 var(--font-num); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.num-large  { font: 500 22px/1.1 var(--font-num); font-variant-numeric: tabular-nums; }
+.num-value  { font: 500 16px/1 var(--font-num); font-variant-numeric: tabular-nums; }
+.num-small  { font: 500 12px/1 var(--font-num); font-variant-numeric: tabular-nums; }
+.num-tag    { font: 600 8px/1 var(--font-num); letter-spacing: 0.04em; }
+.title      { font: 700 22px/1.25 var(--font-jp); }
+.heading    { font: 700 13px/1.3 var(--font-jp); }
+.body       { font: 500 13px/1.4 var(--font-jp); }
+.button     { font: 500 12px/1 var(--font-jp); }
+.label      { font: 500 11px/1 var(--font-jp); letter-spacing: 0.02em; }
+.help       { font: 400 11px/1.45 var(--font-jp); color: var(--muted); }
+.key        { font: 400 10px/1 var(--font-jp); color: var(--muted); }
+/* DayMeter Swiss — 部品のスタイル。tokens.css の後に入れる。色・寸法はすべて tokens.css の変数から取る。 */
+
+.dm, .dm * { box-sizing: border-box; }
+.dm {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-jp);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+.dm-num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.dm-emoji { font-family: "Noto Color Emoji", var(--font-jp); }
+
+/* ---------- Button ---------- */
+.dm-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: var(--control-height); padding: 0 var(--space-4);
+  border: var(--line) solid var(--ink); border-radius: var(--radius-none);
+  background: transparent; color: var(--ink);
+  font: 500 12px/1 var(--font-jp); cursor: pointer;
+}
+.dm-btn:hover { background: var(--press); }
+.dm-btn:focus-visible { outline: var(--line-strong) solid var(--ink); outline-offset: 2px; }
+.dm-btn--primary { border-width: var(--line-strong); font-weight: 700; }
+.dm-btn--danger { color: var(--state-crit-text); border-color: var(--state-crit-text); }
+.dm-btn[aria-disabled="true"] { opacity: .4; filter: grayscale(1); cursor: default; }
+.dm-btn .dm-glyph { font: 500 11px/1 var(--font-num); }
+
+/* 枠でまとめたボタン列。枠と縦線は列が持つ */
+.dm-btn-group { display: flex; border: var(--line) solid var(--ink); height: var(--control-height); }
+.dm-btn-group > .dm-btn { border: 0; height: auto; flex: 1 1 0; min-width: 0; }
+.dm-btn-group > .dm-btn + .dm-btn { border-left: var(--line) solid var(--ink); }
+
+/* ---------- Toggle ---------- */
+.dm-toggle {
+  position: relative; width: 40px; height: 22px; padding: 0;
+  border: var(--line) solid var(--ink); background: var(--bg); cursor: pointer;
+}
+.dm-toggle::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; background: var(--ink);
+}
+.dm-toggle[aria-checked="true"] { background: var(--ink); }
+.dm-toggle[aria-checked="true"]::after { left: auto; right: 3px; background: var(--bg); }
+
+/* ---------- NumberField ---------- */
+.dm-field { display: inline-flex; align-items: center; gap: var(--space-2); font: 500 13px/1 var(--font-jp); }
+.dm-input {
+  width: 64px; height: 40px; border: var(--line) solid var(--ink); border-radius: var(--radius-none);
+  background: var(--bg); color: var(--ink); text-align: center;
+  font: 500 18px/1 var(--font-num); font-variant-numeric: tabular-nums;
+}
+.dm-input:focus { outline: var(--line-strong) solid var(--ink); outline-offset: -1px; }
+
+/* ---------- Label(欄の上端の見出し) ---------- */
+.dm-label { display: flex; align-items: center; padding-bottom: 6px; border-bottom: var(--line) solid var(--hair); }
+.dm-square { width: var(--state-square); height: var(--state-square); margin-right: 8px; flex: none; }
+.dm-label__text { flex: 1; font: 500 11px/1 var(--font-jp); letter-spacing: .02em; }
+.dm-label__right { font: 400 11px/1 var(--font-jp); color: var(--muted); }
+
+/* ---------- SpecCells ---------- */
+.dm-spec { display: grid; grid-template-columns: repeat(3, 1fr); border-top: var(--line) solid var(--ink); border-bottom: var(--line) solid var(--hair); }
+.dm-spec > div { padding: 7px 0 8px 10px; border-left: var(--line) solid var(--hair); }
+.dm-spec > div:first-child { padding-left: 0; border-left: 0; }
+.dm-key { display: block; font: 400 10px/1 var(--font-jp); color: var(--muted); margin-bottom: 5px; }
+.dm-value { font: 500 16px/1 var(--font-num); font-variant-numeric: tabular-nums; }
+
+/* ---------- Hero(大きな数字) ---------- */
+.dm-hero { display: flex; align-items: flex-end; justify-content: space-between; }
+.dm-hero__num { font: 500 104px/.78 var(--font-num); letter-spacing: -0.055em; font-variant-numeric: tabular-nums; margin-left: -4px; }
+.dm-hero__side { text-align: right; padding-bottom: 4px; }
+.dm-hero__side .dm-value { font-size: 22px; }
+
+/* ---------- Gauge(SVG の部品に付けるクラス) ---------- */
+.dm-g-track { fill: var(--track); }
+.dm-g-dot { fill: var(--track-dot); }
+.dm-g-fill-ok { fill: var(--state-ok); }
+.dm-g-fill-mid { fill: var(--state-mid); }
+.dm-g-fill-low { fill: var(--state-low); }
+.dm-g-fill-crit { fill: var(--state-crit); }
+.dm-g-fill-idle { fill: var(--state-idle); }
+.dm-g-tick { stroke: var(--ink); stroke-opacity: .35; }
+.dm-g-tick-major { stroke: var(--ink); stroke-opacity: .6; }
+.dm-g-mark { stroke: var(--ink); stroke-opacity: .75; stroke-dasharray: 2 2; }
+.dm-g-leader { stroke: var(--ink); fill: none; }
+.dm-g-tag { fill: var(--bg); stroke: var(--ink); }
+.dm-g-tag-next { fill: var(--bg); stroke: var(--state-mid); stroke-width: 2; }
+.dm-g-now { stroke: var(--ink); stroke-width: 1.5; }
+.dm-g-frame { fill: none; stroke: var(--ink); }
+.dm-g-stripe { stroke: var(--ink); stroke-opacity: .45; stroke-width: 2; }
+.dm-g-axis { fill: var(--ink); fill-opacity: .6; font: 500 8.5px var(--font-num); }
+
+/* ---------- Timeline(今日の予定) ---------- */
+.dm-tl { position: relative; }
+.dm-tl__row { display: flex; align-items: center; height: 32px; }
+.dm-tl__time { width: 44px; font: 500 12.5px/1 var(--font-num); font-variant-numeric: tabular-nums; }
+.dm-tl__node { width: 24px; align-self: stretch; position: relative; display: flex; align-items: center; justify-content: center; }
+.dm-tl__node::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: var(--line) solid var(--ink); }
+.dm-tl__row:first-child .dm-tl__node::before { top: 50%; }
+.dm-tl__row:last-child .dm-tl__node::before { bottom: 50%; }
+.dm-tl__dot { position: relative; width: 8px; height: 8px; border: var(--line) solid var(--ink); background: var(--bg); }
+.dm-tl__dot--end { background: var(--ink); }
+.dm-tag {
+  position: relative; width: var(--tag-size); height: var(--tag-size);
+  display: flex; align-items: center; justify-content: center;
+  border: var(--line) solid var(--ink); background: var(--bg); font-size: 12px;
+}
+.dm-tag--next { border: var(--line-strong) solid var(--state-mid); }
+.dm-tl__name { flex: 1; padding-left: 8px; font: 500 12.5px/1.2 var(--font-jp); white-space: nowrap; }
+.dm-tl__detail { margin-left: 6px; font: 400 9.5px/1 var(--font-jp); color: var(--muted); }
+.dm-tl__detail--next { font: 600 8px/1 var(--font-num); color: var(--state-mid-text); letter-spacing: .04em; }
+.dm-tl__right { font: 500 11px/1 var(--font-num); white-space: nowrap; }
+.dm-tl__row--past { opacity: .45; }
+.dm-tl__now { position: relative; height: 24px; display: flex; align-items: center; }
+.dm-tl__now::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid var(--state-mid); }
+.dm-tl__now::after { content: ""; position: absolute; left: 55.5px; top: 0; bottom: 0; border-left: var(--line) solid var(--ink); }
+.dm-tl__chip { position: relative; z-index: 1; background: var(--state-mid); color: var(--on-state); font: 500 10px/1 var(--font-jp); padding: 4px 7px 3px; }
+
+/* ---------- ListRow(表の 1 行) ---------- */
+.dm-list { border-top: var(--line) solid var(--ink); }
+.dm-row { display: flex; align-items: center; min-height: 50px; padding: 6px 0; border-bottom: var(--line) solid var(--hair); gap: 12px; }
+.dm-row .dm-tag { width: 28px; height: 28px; font-size: 14px; }
+.dm-row__main { flex: 1; min-width: 0; }
+.dm-row__name { font: 500 13px/1.3 var(--font-jp); }
+.dm-row__detail { font: 400 10.5px/1.3 var(--font-jp); color: var(--muted); margin-top: 3px; }
+.dm-row__v1 { width: 64px; text-align: right; font: 500 14px/1 var(--font-num); font-variant-numeric: tabular-nums; }
+.dm-row__v2 { width: 76px; text-align: right; font: 500 11.5px/1 var(--font-num); font-variant-numeric: tabular-nums; }
+.dm-row__go { width: 16px; text-align: right; color: var(--muted); font-size: 16px; }
+.dm-badge { margin-left: 6px; border: var(--line) solid currentColor; padding: 1px 4px; font: 600 8px/1 var(--font-num); letter-spacing: .04em; color: var(--muted); vertical-align: 2px; }
+.dm-row--past { opacity: .5; }
+
+/* ---------- Rail(左の帯) ---------- */
+.dm-rail { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 8px; border-right: var(--line) solid var(--ink); }
+.dm-rail--horizontal { flex-direction: row; border-right: 0; border-bottom: var(--line) solid var(--ink); }
+.dm-rail__btn {
+  width: var(--rail-button); height: var(--rail-button); display: flex; align-items: center; justify-content: center;
+  font: 500 12px/1 var(--font-num); color: var(--muted); border: var(--line) solid transparent; background: transparent;
+}
+.dm-rail__btn--menu { color: var(--ink); border-color: var(--ink); font-size: 16px; margin-bottom: 8px; }
+.dm-rail--horizontal .dm-rail__btn--menu { margin: 0 8px 0 0; }
+.dm-rail__btn[aria-current="page"] { color: var(--ink); font-weight: 600; border-color: var(--ink); }
+
+/* ---------- Dialog ---------- */
+.dm-dialog { width: 100%; max-width: 560px; border: var(--line) solid var(--ink); background: var(--bg); padding: 12px 18px 14px; display: flex; flex-direction: column; gap: 10px; }
+.dm-dialog__head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; border-bottom: var(--line) solid var(--ink); font: 700 14px/1 var(--font-jp); }
+.dm-dialog__close { width: 32px; height: 32px; border: var(--line) solid var(--ink); background: transparent; font: 400 14px/1 var(--font-num); }
+.dm-dialog__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
+.dm-dialog__grid label { display: block; font: 400 9px/1 var(--font-jp); color: var(--muted); margin-bottom: 5px; }
+.dm-text { width: 100%; height: 34px; border: var(--line) solid var(--ink); background: var(--bg); padding: 0 10px; font: 400 13px/1 var(--font-jp); color: var(--ink); }
+.dm-seg { display: flex; }
+.dm-seg > button { flex: 1; height: 34px; border: var(--line) solid var(--ink); background: var(--bg); color: var(--muted); font: 500 11.5px/1 var(--font-jp); }
+.dm-seg > button + button { border-left: 0; }
+.dm-seg > button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.dm-dialog__result { border-top: var(--line) solid var(--hair); border-bottom: var(--line) solid var(--hair); padding: 8px 0; font: 400 11px/1.5 var(--font-jp); }
+.dm-dialog__result b { font: 600 13px/1 var(--font-num); }
+.dm-dialog__foot { display: flex; gap: 8px; align-items: center; }
+.dm-dialog__foot .dm-spacer { flex: 1; }
+/* ---------- このページ用(値はすべて tokens.css の変数から) ---------- */
+html{background:var(--bg)}
+body{margin:0}
+.page{max-width:1120px;margin:0 auto;padding:28px var(--gutter) 120px}
+.head{border-top:var(--line-strong) solid var(--ink);padding-top:14px}
+.head h1{margin:0 0 8px;font:700 28px/1.25 var(--font-jp)}
+.lead{margin:0;max-width:62ch;font:400 13px/1.7 var(--font-jp)}
+.steps{margin-top:18px}
+.steps > div{padding-right:10px}
+.steps .dm-value{font-size:13px;font-family:var(--font-jp);line-height:1.5}
+.steps .help{display:block;margin-top:4px}
+.notice{margin-top:14px;padding:8px 0;border-top:var(--line) solid var(--hair);border-bottom:var(--line) solid var(--hair);font:400 12px/1.5 var(--font-jp)}
+.tools{display:flex;gap:var(--space-3);align-items:flex-end;flex-wrap:wrap;margin:28px 0 10px}
+.tools .dm-seg{flex:0 1 360px}
+.tools .dm-seg > button{height:var(--control-height);cursor:pointer}
+.tools .dm-seg .n{font-family:var(--font-num);font-variant-numeric:tabular-nums;margin-left:4px}
+.tools .search{flex:1 1 220px}
+.tools .search .dm-text{height:var(--control-height);font-size:14px}
+.tools .count{font:500 12px/1 var(--font-num);color:var(--muted);padding-bottom:16px}
+.k{display:block;font:400 10px/1 var(--font-jp);color:var(--muted);margin-bottom:5px}
+
+/* 一覧: 箱ではなく線の格子 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));border-top:var(--line) solid var(--ink);border-left:var(--line) solid var(--hair)}
+.cell{border-right:var(--line) solid var(--hair);border-bottom:var(--line) solid var(--hair);padding:var(--space-3);display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
+.thumb{display:block;width:100%;aspect-ratio:4/5;padding:0;border:var(--line) solid var(--hair);background:var(--track);cursor:pointer;position:relative}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .pc{position:absolute;right:0;bottom:0;background:var(--bg);border-top:var(--line) solid var(--ink);border-left:var(--line) solid var(--ink);padding:3px 6px;font:500 10px/1 var(--font-num)}
+.thumb:focus-visible{outline:var(--line-strong) solid var(--ink);outline-offset:2px}
+.kindline{display:flex;justify-content:space-between;align-items:center}
+.kind{border:var(--line) solid var(--ink);padding:2px 5px;font:500 10px/1 var(--font-jp)}
+.price{font:500 16px/1 var(--font-num);font-variant-numeric:tabular-nums}
+.price small{font:400 10px/1 var(--font-jp);margin-left:2px}
+.name{margin:0;font:500 13px/1.45 var(--font-jp)}
+.excerpt{margin:0;font:400 11px/1.5 var(--font-jp);color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;align-items:center;gap:6px;min-height:14px;font:400 11px/1 var(--font-jp)}
+.meta .dm-square{margin-right:0}
+.acts{display:flex;gap:0;margin-top:auto}
+.acts .dm-btn{flex:1;height:38px;padding:0 8px}
+.acts .dm-btn + .dm-btn{border-left:0}
+.dm-btn[aria-pressed="true"]{border-width:var(--line-strong);font-weight:700}
+.empty{padding:24px 0;color:var(--muted)}
+
+/* 下の帯 */
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:var(--line) solid var(--ink);z-index:5}
+.bar .in{max-width:1120px;margin:0 auto;padding:10px var(--gutter) calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:var(--space-3)}
+.bar p{margin:0;flex:1;font:500 13px/1.4 var(--font-jp);display:flex;align-items:center}
+.bar .dm-num{font-size:16px;margin-right:4px}
+
+/* 詳しく見る */
+dialog{border:var(--line) solid var(--ink);border-radius:0;padding:0;background:var(--bg);color:var(--ink);max-width:min(1040px,96vw);width:100%;max-height:94vh}
+dialog::backdrop{background:var(--scrim)}
+.dv{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);max-height:94vh}
+.dv .photos{border-right:var(--line) solid var(--ink);display:flex;flex-direction:column;min-height:0}
+.stage{position:relative;flex:1;min-height:0;background:var(--track);display:flex;align-items:center;justify-content:center;aspect-ratio:4/5;max-height:72vh}
+.mclose{display:none;position:absolute;top:8px;right:8px;background:var(--bg);cursor:pointer}
+.stage img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.pnav{display:flex;align-items:center;border-top:var(--line) solid var(--ink)}
+.pnav .dm-btn{border:0;height:40px;width:64px}
+.pnav .pos{flex:1;text-align:center;font:500 12px/1 var(--font-num);font-variant-numeric:tabular-nums;border-left:var(--line) solid var(--hair);border-right:var(--line) solid var(--hair);height:40px;display:flex;align-items:center;justify-content:center}
+.strip{display:flex;gap:4px;overflow-x:auto;padding:6px;border-top:var(--line) solid var(--hair)}
+.strip button{flex:0 0 52px;height:52px;padding:0;border:var(--line) solid var(--hair);background:var(--track);cursor:pointer}
+.strip button[aria-current="true"]{border:var(--line-strong) solid var(--ink)}
+.strip img{width:100%;height:100%;object-fit:cover;display:block}
+.dv .info{display:flex;flex-direction:column;min-height:0}
+.dv .ihead{display:flex;align-items:flex-start;gap:var(--space-3);padding:12px 16px 10px;border-bottom:var(--line) solid var(--ink)}
+.dv .ihead h2{flex:1;margin:0;font:700 16px/1.45 var(--font-jp)}
+.dv .ibody{flex:1;overflow:auto;padding:12px 16px}
+.dv .bigprice{display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:10px;border-bottom:var(--line) solid var(--hair)}
+.dv .bigprice .v{font:500 40px/.8 var(--font-num);letter-spacing:-0.04em;font-variant-numeric:tabular-nums}
+.dv .bigprice .v small{font:500 13px/1 var(--font-jp);letter-spacing:0;margin-left:4px}
+.dv .bigprice .r{text-align:right;font:400 11px/1.4 var(--font-jp)}
+.desc{margin:12px 0 0;white-space:pre-wrap;font:400 13px/1.75 var(--font-jp)}
+.dv .ifoot{display:flex;gap:var(--space-2);padding:10px 16px 12px;border-top:var(--line) solid var(--ink)}
+.dv .ifoot .dm-btn{flex:1}
+
+/* 送るダイアログ */
+#dlg{max-width:520px}
+#dlg .dm-dialog{max-width:none;border:0}
+#dlg ul{margin:0;padding:0;list-style:none;border-top:var(--line) solid var(--hair)}
+#dlg li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:var(--line) solid var(--hair);font:500 12.5px/1.4 var(--font-jp)}
+#dlg li span{font:500 12.5px/1.4 var(--font-num);white-space:nowrap}
+#dlg label{display:block;font:400 10px/1 var(--font-jp);color:var(--muted);margin:6px 0 5px}
+#dlg textarea.dm-text{height:auto;padding:8px 10px;line-height:1.5;resize:vertical}
+.err{color:var(--state-crit-text);font:500 12px/1.4 var(--font-jp);margin:0}.err:empty{display:none}
+footer{margin-top:28px;padding-top:10px;border-top:var(--line) solid var(--hair);font:400 11px/1.5 var(--font-jp);color:var(--muted)}
+
+@media (max-width:760px){
+  .page{padding:20px var(--gutter-portrait) 120px}
+  .head h1{font-size:24px}
+  .steps{grid-template-columns:1fr}
+  .steps > div{padding:8px 0;border-left:0;border-top:var(--line) solid var(--hair)}
+  .steps > div:first-child{border-top:0}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cell{padding:var(--space-2)}
+  .acts{flex-direction:column}
+  .acts .dm-btn + .dm-btn{border-left:var(--line) solid var(--ink);border-top:0}
+  dialog{max-width:100vw;max-height:100dvh;height:100dvh;margin:0;border:0}
+  .dv{grid-template-columns:1fr;max-height:none;height:100%;overflow:auto;display:block}
+  .dv .photos{border-right:0;border-bottom:var(--line) solid var(--ink)}
+  .stage{aspect-ratio:1/1;max-height:none}
+  .mclose{display:flex;align-items:center;justify-content:center}
+  .dv .ibody{overflow:visible}
+  .dv .ifoot{position:sticky;bottom:0;background:var(--bg)}
+  .dv .ihead{position:sticky;top:0;background:var(--bg);z-index:1}
+}
 </style>
 </head>
-<body>
-<div class="wrap">
-<header>
-  <h1>手放す本の一覧</h1>
-  <p class="lead">メルカリに出す前に、まずはコミュニティの中で欲しい人がいないか募集しています。欲しい本があれば、選んで名前を書いてください。</p>
-  <ol class="how">
-    <li><b>1. 本を選ぶ</b>欲しい本の「欲しい」を押します。何冊でも選べます。表紙を押すと写真を全部見られます。</li>
-    <li><b>2. 名前を書いて送る</b>画面下のボタンから、コミュニティで通じる名前を書いて送ります。</li>
-    <li><b>3. 連絡を待つ</b>名前はKenshinだけが見ます。受け渡しについてはKenshinから連絡します。</li>
-  </ol>
+<body class="dm">
+<div class="page">
+<header class="head">
+  <h1>手放す物の一覧</h1>
+  <p class="lead">メルカリに出す前に、まずはコミュニティの中で欲しい人がいないか募集しています。欲しい物があれば、選んで名前を書いて送ってください。</p>
+  <div class="dm-spec steps">
+    <div><span class="dm-key">1</span><span class="dm-value">欲しい物を選ぶ</span><span class="help">「欲しい」を押します。いくつでも選べます。写真を押すと、全部の写真と説明を見られます。</span></div>
+    <div><span class="dm-key">2</span><span class="dm-value">名前を書いて送る</span><span class="help">画面の下のボタンから、コミュニティで通じる名前を書いて送ります。</span></div>
+    <div><span class="dm-key">3</span><span class="dm-value">連絡を待つ</span><span class="help">名前は Kenshin だけが見ます。受け渡しは Kenshin から連絡します。</span></div>
+  </div>
+  <div id="closed" class="notice" hidden>記名の受付はまだ準備中です。一覧は見られます。</div>
 </header>
-<div id="closed" class="closed" hidden>記名の受付はまだ準備中です。本の一覧は見られます。</div>
-<div class="tools"><input id="q" type="search" placeholder="書名で探す" aria-label="書名で探す"><span id="cnt"></span></div>
-<div class="grid" id="grid"></div>
-<footer>写真と状態の説明は、出品者が撮影・記入したものです。</footer>
+
+<div class="tools">
+  <div class="dm-seg" id="seg" role="group" aria-label="種類で絞り込む"></div>
+  <div class="search"><span class="k">名前で探す</span><input id="q" class="dm-text" type="search" aria-label="名前で探す"></div>
+  <span class="count" id="cnt"></span>
 </div>
-<div class="bar"><p id="selmsg">欲しい本を選んでください</p><button class="btn" id="go" disabled>名前を書いて送る</button></div>
+<div class="grid" id="grid"></div>
+<footer>写真と説明は、出品者が撮影・記入したものです。価格はメルカリに出す予定の価格から、手数料の半分を引いたものです。</footer>
+</div>
 
-<dialog id="dlg"><form class="dl" id="frm" method="dialog">
-  <h3>この本を希望します</h3>
+<div class="bar"><div class="in"><p id="selmsg">欲しい物を選んでください</p><button class="dm-btn dm-btn--primary" id="go" aria-disabled="true">名前を書いて送る  ›</button></div></div>
+
+<dialog id="dv" aria-labelledby="dvname"><div class="dv">
+  <div class="photos">
+    <div class="stage"><img id="dvimg" alt=""><button class="dm-dialog__close mclose" id="dvclose2" aria-label="閉じる">✕</button></div>
+    <div class="pnav"><button class="dm-btn" id="pprev" aria-label="前の写真">‹</button><span class="pos" id="ppos"></span><button class="dm-btn" id="pnext" aria-label="次の写真">›</button></div>
+    <div class="strip" id="strip"></div>
+  </div>
+  <div class="info">
+    <div class="ihead"><h2 id="dvname"></h2><button class="dm-dialog__close" id="dvclose" aria-label="閉じる">✕</button></div>
+    <div class="ibody">
+      <div class="bigprice"><div><span class="k">価格</span><div class="v" id="dvprice"></div></div><div class="r" id="dvwant"></div></div>
+      <p class="desc" id="dvdesc"></p>
+    </div>
+    <div class="ifoot"><button class="dm-btn" id="dvpick"></button></div>
+  </div>
+</div></dialog>
+
+<dialog id="dlg" aria-labelledby="dlgh"><form class="dm-dialog" id="frm" method="dialog">
+  <div class="dm-dialog__head"><span id="dlgh">この物を希望します</span><button type="button" class="dm-dialog__close" id="cancelx" aria-label="閉じる">✕</button></div>
   <ul id="sellist"></ul>
-  <label for="nm">名前（コミュニティで通じる名前）</label>
-  <input id="nm" maxlength="50" required autocomplete="nickname">
-  <label for="msg">ひとこと（任意）</label>
-  <textarea id="msg" rows="3" maxlength="200" placeholder="例：受け取りは来週以降だと助かります"></textarea>
-  <p class="note">名前とひとことはKenshinだけが見ます。ほかの人には「希望あり」の人数だけが表示されます。</p>
+  <div>
+    <label for="nm">名前(コミュニティで通じる名前)</label>
+    <input id="nm" class="dm-text" maxlength="50" required autocomplete="nickname">
+    <label for="msg">ひとこと(なくても送れます)</label>
+    <textarea id="msg" class="dm-text" rows="3" maxlength="200" placeholder="例：受け取りは来週以降だと助かります"></textarea>
+  </div>
+  <div class="dm-dialog__result">名前とひとことは Kenshin だけが見ます。ほかの人には「希望あり」の人数だけが出ます。</div>
   <p class="err" id="err"></p>
-  <div class="row"><button type="button" class="btn sec" id="cancel">戻る</button><button type="submit" class="btn" id="send">送る</button></div>
+  <div class="dm-dialog__foot"><span class="dm-spacer"></span><button type="button" class="dm-btn" id="cancel">戻る</button><button type="submit" class="dm-btn dm-btn--primary" id="send">送る</button></div>
 </form></dialog>
-
-<dialog id="gal" class="gal"><div class="top"><b id="gtitle"></b><button class="x" id="gclose">閉じる</button></div>
-  <div class="strip" id="strip"></div>
-  <div class="gnav"><button id="gprev">← 前</button><span id="gpos"></span><button id="gnext">次 →</button></div>
-</dialog>
 
 <script>
 {
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbz7Q47yIREh4Okf-JZW7kf6WSqfilVbbeoX1mRgJYOl2_e-jBGeYG8ljLg-DFpi4sJK/exec";
-const BOOKS = [{"id": "target1800", "name": "高校入試 でる順ターゲット 中学英単語1800 四訂版（カバーなし）", "state": "カバーは付属しておらず、本体のみの出品です。\nページ内への書き込み等はありませんでした。\n2019年発行の四訂版です。現在は五訂版が出ていますので、ご注意ください。\n版は奥付の写真でご確認いただけます。", "n": 5, "price": 380}, {"id": "index1", "name": "とある魔術の禁書目録（1）", "state": "ページ内への書き込み等はありませんでした。\nページの端（上側とめくる側）に、うっすらと経年による日焼けがあります。\nカバーには目立つ傷や破れはありません。\n2004年刊行時の版（発行元表記：アスキー・メディアワークス）です。", "n": 5, "price": 280}, {"id": "index2", "name": "とある魔術の禁書目録（2）", "state": "ページ内への書き込み等はありませんでした。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 5, "price": 280}, {"id": "sekaishi", "name": "中高6年間の世界史が10時間でざっと学べる", "state": "ページ内への書き込み等はありませんでした。\nカバー・背表紙に目立つ傷や汚れはありません。", "n": 5, "price": 520}, {"id": "sapiens1", "name": "サピエンス全史（上）", "state": "ページ内への書き込み等はありませんでした。\nハードカバー、カバー付きです。\nカバー・ページの端ともに目立つ傷や汚れ、日焼けはありません。", "n": 5, "price": 570}, {"id": "1page", "name": "今すぐ結果が出る 1ページ思考", "state": "ページ内への書き込み等はありませんでした。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 5, "price": 480}, {"id": "kawaritsuzukeru", "name": "Master of Change 変わりつづける人", "state": "ページ内への書き込み等はありませんでした。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 5, "price": 710}, {"id": "utae", "name": "歌え、翔べない鳥たちよ", "state": "ページ内への書き込み等はありませんでした。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 5, "price": 1240}, {"id": "chu1math", "name": "チャート式 中学数学1年（別冊解答編付き）", "state": "別冊の解答編が付いています。\nページ内への書き込み等はありませんでした。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 8, "price": 760}, {"id": "kessansho", "name": "世界一楽しい決算書の読み方", "state": "ページ内への書き込み等はありませんでした。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。\n2020年刊行の版です。2026年に改訂版が出ていますので、ご注意ください。", "n": 5, "price": 660}, {"id": "sql4", "name": "スッキリわかるSQL入門 第4版", "state": "ページ内への書き込み等はありませんでした。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 5, "price": 1140}, {"id": "kaizoudo", "name": "解像度を上げる", "state": "ページ内への書き込み等はありませんでした。\n黒いカバーの角に、白っぽい擦れがあります（写真参照）。", "n": 6, "price": 1140}, {"id": "architect", "name": "構想力が劇的に高まる アーキテクト思考", "state": "ページ内への書き込み等はありませんでした。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 5, "price": 950}, {"id": "ap2024", "name": "2024年度版 応用情報技術者 ニュースペックテキスト", "state": "ページ内への書き込み等はありませんでした。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。\n2024年度試験向けの版です。最新の試験に合わせた版ではありませんので、ご注意ください。", "n": 5, "price": 660}, {"id": "chart3", "name": "改訂版 チャート式 基礎と演習 数学III（解答編付き）", "state": "別冊の解答編が付いています。\nページ内への書き込み等はありませんでした。\nページの角に折れ跡があります（写真参照）。\n表紙の版表記は「改訂版」です。現在は新課程版が出ていますので、ご注意ください。", "n": 11, "price": 570}, {"id": "claudecode", "name": "実践Claude Code入門", "state": "ページ内への書き込み等はありませんでした。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 5, "price": 1620}, {"id": "mangapm", "name": "マンガでわかるプロジェクトマネジメント", "state": "ページ内への書き込み等はありませんでした。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 5, "price": 760}, {"id": "cg2022", "name": "CGプロダクション年鑑 2022", "state": "ページ内への書き込み等はありませんでした。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 5, "price": 430}, {"id": "webtech", "name": "図解まるわかり Web技術のしくみ", "state": "表紙をめくった最初のページに、フリクションペンで日付の書き込みがあります（写真参照）。本文にもフリクションペンでの書き込みがありましたが、消してあります。消した跡は、持ち主の私が探しても見つからない程度です。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 6, "price": 660}, {"id": "youkyuu", "name": "図解入門 よくわかる最新 要求定義の基本と実践", "state": "ページ内への書き込み等はありませんでした。\nページの角に折れ跡があります（写真参照）。", "n": 6, "price": 950}, {"id": "pmbok7", "name": "PMBOK第7版 実践活用術", "state": "一部のページにフリクションペンでの書き込みがありましたが、消してあります。消した跡がうっすら残っています（写真参照）。\nページの角に折れ跡があります（写真参照）。", "n": 8, "price": 1710}, {"id": "readable", "name": "リーダブルコード", "state": "最初のページに、フリクションペンで日付の書き込みがあります（写真参照）。本文への書き込みはありません。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 6, "price": 570}, {"id": "teamgeek", "name": "Team Geek", "state": "ページ内への書き込み等はありませんでした。\nカバーの縁と背表紙の上部に、擦れや小さな傷があります（写真参照）。", "n": 9, "price": 570}, {"id": "mokuteki", "name": "目的ドリブンの思考法", "state": "書名のページに、フリクションペンで日付の書き込みがあります（写真参照）。\n一部のページにフリクションペンでの書き込みがありましたが、消してあります。消した跡がうっすら残っています（写真参照）。\nカバーの上の縁に擦れがあります（写真参照）。", "n": 9, "price": 1140}, {"id": "mitsumori2", "name": "より正確な見積を作るための本", "state": "ページ内への書き込み等はありませんでした。\nカバーの角に小さな擦れがあります（写真参照）。", "n": 6, "price": 1240}, {"id": "trouble", "name": "プロジェクトのトラブル解決大全", "state": "ページ内への書き込み等はありませんでした。\nページの角に折れ跡があります（写真参照）。", "n": 6, "price": 900}, {"id": "pmkihon", "name": "プロジェクトマネジメントの基本が全部わかる本", "state": "一部のページに蛍光ペンの線と、ページの角の折れ跡があります（写真参照）。", "n": 6, "price": 950}, {"id": "energy2050", "name": "エネルギー産業の2050年 Utility3.0へのゲームチェンジ", "state": "本文の余白にフリクションペンの書き込みと、ページの角の折れ跡があります（写真参照）。", "n": 8, "price": 430}, {"id": "chart1a", "name": "増補改訂版 チャート式 基礎と演習 数学I+A（解答編付き）", "state": "別冊の解答編が付いています。\nページ内への書き込み等はありませんでした。\nページの角に折れ跡があります（写真参照）。\n表紙の版表記は「増補改訂版」です。現在は新課程版が出ていますので、ご注意ください。", "n": 11, "price": 760}, {"id": "chart2b", "name": "増補改訂版 チャート式 基礎と演習 数学II+B（解答編付き）", "state": "別冊の解答編が付いています。\nページ内への書き込み等はありませんでした。\nページの角に折れ跡があります（写真参照）。\n表紙の版表記は「増補改訂版」です。現在は新課程版が出ていますので、ご注意ください。", "n": 11, "price": 860}, {"id": "tettaisen", "name": "撤退戦 戦史に学ぶ決断の時機と方策", "state": "表紙の裏に、フリクションペンで日付の書き込みがあります（写真参照）。\nカバーの表と背に折れジワがあり、背表紙の下の端に擦れがあります（写真参照）。", "n": 9, "price": 760}, {"id": "gunji", "name": "軍事戦略入門（シリーズ戦争学入門）", "state": "本文の最初のページの上の余白に、フリクションペンの書き込みがあります（写真参照）。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 6, "price": 1140}, {"id": "autistic", "name": "自閉症の脳を読み解く", "state": "本文ページの上の余白に、フリクションペンの書き込みがあります（写真参照）。\nカバーの上の端と背表紙の上部に、小さな擦れとへこみがあります（写真参照）。", "n": 8, "price": 900}, {"id": "essential", "name": "エッセンシャル思考", "state": "写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 6, "price": 900}, {"id": "target1900", "name": "英単語ターゲット1900（カバーなし）", "state": "カバーは付属しておらず、本体のみの出品です。\n現在も販売されている最新の版です。\n版は奥付の写真でご確認いただけます。", "n": 7, "price": 520}, {"id": "context", "name": "コンテキストエンジニアリング", "state": "一部のページに、青いペンで書き込みがあります（写真参照）。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 7, "price": 1800}];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let counts={}, sel=new Set(), mine=new Set();
+const ITEMS = [{"id": "ua-suit", "kind": "cloth", "name": "UNITED ARROWS ウールメルトン セットアップ（ジャケット＋パンツ）", "price": 0, "n": 17, "state": "説明は準備中です。写真は先に見られます。"}, {"id": "target1800", "name": "高校入試 でる順ターゲット 中学英単語1800 四訂版（カバーなし）", "state": "カバーは付属しておらず、本体のみの出品です。\nページ内への書き込み等はありませんでした。\n2019年発行の四訂版です。現在は五訂版が出ていますので、ご注意ください。\n版は奥付の写真でご確認いただけます。", "n": 5, "price": 380, "kind": "book"}, {"id": "index1", "name": "とある魔術の禁書目録（1）", "state": "ページ内への書き込み等はありませんでした。\nページの端（上側とめくる側）に、うっすらと経年による日焼けがあります。\nカバーには目立つ傷や破れはありません。\n2004年刊行時の版（発行元表記：アスキー・メディアワークス）です。", "n": 5, "price": 280, "kind": "book"}, {"id": "index2", "name": "とある魔術の禁書目録（2）", "state": "ページ内への書き込み等はありませんでした。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 5, "price": 280, "kind": "book"}, {"id": "sekaishi", "name": "中高6年間の世界史が10時間でざっと学べる", "state": "ページ内への書き込み等はありませんでした。\nカバー・背表紙に目立つ傷や汚れはありません。", "n": 5, "price": 520, "kind": "book"}, {"id": "sapiens1", "name": "サピエンス全史（上）", "state": "ページ内への書き込み等はありませんでした。\nハードカバー、カバー付きです。\nカバー・ページの端ともに目立つ傷や汚れ、日焼けはありません。", "n": 5, "price": 570, "kind": "book"}, {"id": "1page", "name": "今すぐ結果が出る 1ページ思考", "state": "ページ内への書き込み等はありませんでした。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 5, "price": 480, "kind": "book"}, {"id": "kawaritsuzukeru", "name": "Master of Change 変わりつづける人", "state": "ページ内への書き込み等はありませんでした。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 5, "price": 710, "kind": "book"}, {"id": "utae", "name": "歌え、翔べない鳥たちよ", "state": "ページ内への書き込み等はありませんでした。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 5, "price": 1240, "kind": "book"}, {"id": "chu1math", "name": "チャート式 中学数学1年（別冊解答編付き）", "state": "別冊の解答編が付いています。\nページ内への書き込み等はありませんでした。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 8, "price": 760, "kind": "book"}, {"id": "kessansho", "name": "世界一楽しい決算書の読み方", "state": "ページ内への書き込み等はありませんでした。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。\n2020年刊行の版です。2026年に改訂版が出ていますので、ご注意ください。", "n": 5, "price": 660, "kind": "book"}, {"id": "sql4", "name": "スッキリわかるSQL入門 第4版", "state": "ページ内への書き込み等はありませんでした。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 5, "price": 1140, "kind": "book"}, {"id": "kaizoudo", "name": "解像度を上げる", "state": "ページ内への書き込み等はありませんでした。\n黒いカバーの角に、白っぽい擦れがあります（写真参照）。", "n": 6, "price": 1140, "kind": "book"}, {"id": "architect", "name": "構想力が劇的に高まる アーキテクト思考", "state": "ページ内への書き込み等はありませんでした。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 5, "price": 950, "kind": "book"}, {"id": "ap2024", "name": "2024年度版 応用情報技術者 ニュースペックテキスト", "state": "ページ内への書き込み等はありませんでした。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。\n2024年度試験向けの版です。最新の試験に合わせた版ではありませんので、ご注意ください。", "n": 5, "price": 660, "kind": "book"}, {"id": "chart3", "name": "改訂版 チャート式 基礎と演習 数学III（解答編付き）", "state": "別冊の解答編が付いています。\nページ内への書き込み等はありませんでした。\nページの角に折れ跡があります（写真参照）。\n表紙の版表記は「改訂版」です。現在は新課程版が出ていますので、ご注意ください。", "n": 11, "price": 570, "kind": "book"}, {"id": "claudecode", "name": "実践Claude Code入門", "state": "ページ内への書き込み等はありませんでした。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 5, "price": 1620, "kind": "book"}, {"id": "mangapm", "name": "マンガでわかるプロジェクトマネジメント", "state": "ページ内への書き込み等はありませんでした。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 5, "price": 760, "kind": "book"}, {"id": "cg2022", "name": "CGプロダクション年鑑 2022", "state": "ページ内への書き込み等はありませんでした。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 5, "price": 430, "kind": "book"}, {"id": "webtech", "name": "図解まるわかり Web技術のしくみ", "state": "表紙をめくった最初のページに、フリクションペンで日付の書き込みがあります（写真参照）。本文にもフリクションペンでの書き込みがありましたが、消してあります。消した跡は、持ち主の私が探しても見つからない程度です。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 6, "price": 660, "kind": "book"}, {"id": "youkyuu", "name": "図解入門 よくわかる最新 要求定義の基本と実践", "state": "ページ内への書き込み等はありませんでした。\nページの角に折れ跡があります（写真参照）。", "n": 6, "price": 950, "kind": "book"}, {"id": "pmbok7", "name": "PMBOK第7版 実践活用術", "state": "一部のページにフリクションペンでの書き込みがありましたが、消してあります。消した跡がうっすら残っています（写真参照）。\nページの角に折れ跡があります（写真参照）。", "n": 8, "price": 1710, "kind": "book"}, {"id": "readable", "name": "リーダブルコード", "state": "最初のページに、フリクションペンで日付の書き込みがあります（写真参照）。本文への書き込みはありません。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 6, "price": 570, "kind": "book"}, {"id": "teamgeek", "name": "Team Geek", "state": "ページ内への書き込み等はありませんでした。\nカバーの縁と背表紙の上部に、擦れや小さな傷があります（写真参照）。", "n": 9, "price": 570, "kind": "book"}, {"id": "mokuteki", "name": "目的ドリブンの思考法", "state": "書名のページに、フリクションペンで日付の書き込みがあります（写真参照）。\n一部のページにフリクションペンでの書き込みがありましたが、消してあります。消した跡がうっすら残っています（写真参照）。\nカバーの上の縁に擦れがあります（写真参照）。", "n": 9, "price": 1140, "kind": "book"}, {"id": "mitsumori2", "name": "より正確な見積を作るための本", "state": "ページ内への書き込み等はありませんでした。\nカバーの角に小さな擦れがあります（写真参照）。", "n": 6, "price": 1240, "kind": "book"}, {"id": "trouble", "name": "プロジェクトのトラブル解決大全", "state": "ページ内への書き込み等はありませんでした。\nページの角に折れ跡があります（写真参照）。", "n": 6, "price": 900, "kind": "book"}, {"id": "pmkihon", "name": "プロジェクトマネジメントの基本が全部わかる本", "state": "一部のページに蛍光ペンの線と、ページの角の折れ跡があります（写真参照）。", "n": 6, "price": 950, "kind": "book"}, {"id": "energy2050", "name": "エネルギー産業の2050年 Utility3.0へのゲームチェンジ", "state": "本文の余白にフリクションペンの書き込みと、ページの角の折れ跡があります（写真参照）。", "n": 8, "price": 430, "kind": "book"}, {"id": "chart1a", "name": "増補改訂版 チャート式 基礎と演習 数学I+A（解答編付き）", "state": "別冊の解答編が付いています。\nページ内への書き込み等はありませんでした。\nページの角に折れ跡があります（写真参照）。\n表紙の版表記は「増補改訂版」です。現在は新課程版が出ていますので、ご注意ください。", "n": 11, "price": 760, "kind": "book"}, {"id": "chart2b", "name": "増補改訂版 チャート式 基礎と演習 数学II+B（解答編付き）", "state": "別冊の解答編が付いています。\nページ内への書き込み等はありませんでした。\nページの角に折れ跡があります（写真参照）。\n表紙の版表記は「増補改訂版」です。現在は新課程版が出ていますので、ご注意ください。", "n": 11, "price": 860, "kind": "book"}, {"id": "tettaisen", "name": "撤退戦 戦史に学ぶ決断の時機と方策", "state": "表紙の裏に、フリクションペンで日付の書き込みがあります（写真参照）。\nカバーの表と背に折れジワがあり、背表紙の下の端に擦れがあります（写真参照）。", "n": 9, "price": 760, "kind": "book"}, {"id": "gunji", "name": "軍事戦略入門（シリーズ戦争学入門）", "state": "本文の最初のページの上の余白に、フリクションペンの書き込みがあります（写真参照）。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 6, "price": 1140, "kind": "book"}, {"id": "autistic", "name": "自閉症の脳を読み解く", "state": "本文ページの上の余白に、フリクションペンの書き込みがあります（写真参照）。\nカバーの上の端と背表紙の上部に、小さな擦れとへこみがあります（写真参照）。", "n": 8, "price": 900, "kind": "book"}, {"id": "essential", "name": "エッセンシャル思考", "state": "写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 6, "price": 900, "kind": "book"}, {"id": "target1900", "name": "英単語ターゲット1900（カバーなし）", "state": "カバーは付属しておらず、本体のみの出品です。\n現在も販売されている最新の版です。\n版は奥付の写真でご確認いただけます。", "n": 7, "price": 520, "kind": "book"}, {"id": "context", "name": "コンテキストエンジニアリング", "state": "一部のページに、青いペンで書き込みがあります（写真参照）。\n写真で見る限り、カバー・ページの端に目立つ傷や汚れはありません。", "n": 7, "price": 1800, "kind": "book"}];
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const yen=n=>n?Number(n).toLocaleString("ja-JP"):"";
+const KIND={book:"本",cloth:"服"};
+const byId=id=>ITEMS.find(x=>x.id===id);
+let counts={},sel=new Set(),mine=new Set(),kind="all";
 try{mine=new Set(JSON.parse(localStorage.getItem("bk-mine")||"[]"))}catch(e){}
 const grid=document.getElementById("grid"),q=document.getElementById("q");
+function renderSeg(){
+  const n=k=>k==="all"?ITEMS.length:ITEMS.filter(x=>x.kind===k).length;
+  document.getElementById("seg").innerHTML=[["all","すべて"],["cloth","服"],["book","本"]].filter(([k])=>n(k)>0).map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${kind===k}">${l}<span class="n">${n(k)}</span></button>`).join("");
+}
+function cellMeta(x){
+  const c=counts[x.id]||0,parts=[];
+  if(mine.has(x.id))parts.push(`<span class="dm-square" style="background:var(--state-ok)"></span><span style="color:var(--state-ok-text)">希望を送信済み</span>`);
+  else if(c)parts.push(`<span class="dm-square" style="background:var(--state-mid)"></span><span>希望あり <span class="dm-num">${c}</span> 人</span>`);
+  return parts.join("");
+}
 function render(){
   const t=q.value.trim().toLowerCase();
-  const list=BOOKS.filter(b=>!t||b.name.toLowerCase().includes(t));
-  document.getElementById("cnt").textContent=`${list.length}冊`;
-  grid.innerHTML=list.map(b=>{const c=counts[b.id]||0,s=sel.has(b.id);
-    return `<article class="card${s?" sel":""}" data-id="${esc(b.id)}">
-    <button class="cover" data-gal="${esc(b.id)}" aria-label="${esc(b.name)}の写真を見る"><img src="img/${esc(b.id)}-t.jpg" alt="${esc(b.name)}の表紙" loading="lazy"><span class="pc">写真${b.n}枚</span></button>
-    <div class="body"><h2>${esc(b.name)}</h2>${b.price?`<p class="price">${b.price.toLocaleString("ja-JP")}円</p>`:""}<p class="state">${esc(b.state)}</p>
-    <div class="wants">${c?`希望あり ${c}人`:""}</div>${mine.has(b.id)?`<div class="mine">あなたは希望を送信済みです</div>`:""}
-    <label class="pick"><input type="checkbox" data-pick="${esc(b.id)}"${s?" checked":""}>${s?"選択中":"欲しい"}</label></div></article>`}).join("");
-  const n=sel.size;document.getElementById("selmsg").textContent=n?`${n}冊を選んでいます`:"欲しい本を選んでください";
-  document.getElementById("go").disabled=!n||!ENDPOINT;
+  const list=ITEMS.filter(x=>(kind==="all"||x.kind===kind)&&(!t||x.name.toLowerCase().includes(t)));
+  document.getElementById("cnt").textContent=`${list.length} 件`;
+  grid.innerHTML=list.length?list.map(x=>{const s=sel.has(x.id);
+    return `<article class="cell" data-id="${esc(x.id)}">
+      <button class="thumb" data-open="${esc(x.id)}" aria-label="${esc(x.name)}の写真と説明を見る"><img src="img/${esc(x.id)}-t.jpg" alt="" loading="lazy"><span class="pc">${x.n} 枚</span></button>
+      <div class="kindline"><span class="kind">${KIND[x.kind]||""}</span><span class="price">${x.price?`${yen(x.price)}<small>円</small>`:'<small>価格は相談</small>'}</span></div>
+      <h2 class="name">${esc(x.name)}</h2>
+      <p class="excerpt">${esc((x.state||"").replace(/\n+/g," "))}</p>
+      <div class="meta">${cellMeta(x)}</div>
+      <div class="acts"><button class="dm-btn" data-open="${esc(x.id)}">詳しく見る  ›</button><button class="dm-btn" data-pick="${esc(x.id)}" aria-pressed="${s}">${s?"✓ 選択中":"欲しい"}</button></div>
+    </article>`}).join(""):'<p class="empty">当てはまる物がありません。</p>';
+  const n=sel.size;
+  document.getElementById("selmsg").innerHTML=n?`<span class="dm-square" style="background:var(--state-ok)"></span><span class="dm-num">${n}</span> 件を選んでいます`:"欲しい物を選んでください";
+  document.getElementById("go").setAttribute("aria-disabled",String(!n||!ENDPOINT));
 }
+function toggle(id){sel.has(id)?sel.delete(id):sel.add(id);render();if(dv.open)renderPick()}
+document.getElementById("seg").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;kind=b.dataset.k;renderSeg();render()});
 q.addEventListener("input",render);
-grid.addEventListener("change",e=>{const id=e.target.dataset.pick;if(!id)return;e.target.checked?sel.add(id):sel.delete(id);render()});
+grid.addEventListener("click",e=>{const o=e.target.closest("[data-open]");if(o){openDv(o.dataset.open);return}const p=e.target.closest("[data-pick]");if(p)toggle(p.dataset.pick)});
 async function loadCounts(){if(!ENDPOINT)return;try{const r=await fetch(ENDPOINT);const j=await r.json();if(j&&j.counts){counts={};for(const k in j.counts){const v=Number(j.counts[k]);if(Number.isFinite(v))counts[k]=v}render()}}catch(e){}}
 if(!ENDPOINT)document.getElementById("closed").hidden=false;
-// send
+
+// 詳しく見る
+const dv=document.getElementById("dv"),img=document.getElementById("dvimg"),strip=document.getElementById("strip");let cur=null,pi=1;
+function showPhoto(i){const x=byId(cur);pi=Math.min(Math.max(1,i),x.n);img.src=`img/${x.id}-${pi}.jpg`;img.alt=`${x.name}の写真 ${pi}`;
+  document.getElementById("ppos").textContent=`${pi} / ${x.n}`;
+  strip.querySelectorAll("button").forEach((b,k)=>b.setAttribute("aria-current",String(k+1===pi)));
+  const a=strip.querySelector('[aria-current="true"]');if(a)a.scrollIntoView({block:"nearest",inline:"nearest"});
+  document.getElementById("pprev").setAttribute("aria-disabled",String(pi===1));document.getElementById("pnext").setAttribute("aria-disabled",String(pi===x.n));}
+function renderPick(){const x=byId(cur),s=sel.has(x.id),b=document.getElementById("dvpick");b.textContent=s?"✓ 選択中(押すと外します)":"欲しい";b.classList.toggle("dm-btn--primary",!s);b.setAttribute("aria-pressed",String(s))}
+function openDv(id){cur=id;const x=byId(id);
+  document.getElementById("dvname").textContent=x.name;
+  document.getElementById("dvprice").innerHTML=x.price?`${yen(x.price)}<small>円</small>`:'<small>相談</small>';
+  const c=counts[id]||0;document.getElementById("dvwant").innerHTML=`<span class="k">${KIND[x.kind]||""}</span>${mine.has(id)?'<span style="color:var(--state-ok-text)">希望を送信済み</span>':c?`希望あり <span class="dm-num">${c}</span> 人`:"希望はまだありません"}`;
+  document.getElementById("dvdesc").textContent=x.state||"";
+  strip.innerHTML=Array.from({length:x.n},(_,i)=>`<button type="button" data-i="${i+1}" aria-label="写真 ${i+1}"><img src="img/${esc(x.id)}-${i+1}.jpg" alt="" loading="lazy"></button>`).join("");
+  renderPick();dv.showModal();document.querySelector("#dv .ibody").scrollTop=0;showPhoto(1);}
+strip.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b)showPhoto(+b.dataset.i)});
+document.getElementById("pprev").addEventListener("click",()=>showPhoto(pi-1));
+document.getElementById("pnext").addEventListener("click",()=>showPhoto(pi+1));
+document.getElementById("dvclose").addEventListener("click",()=>dv.close());
+document.getElementById("dvclose2").addEventListener("click",()=>dv.close());
+document.getElementById("dvpick").addEventListener("click",()=>toggle(cur));
+dv.addEventListener("keydown",e=>{if(e.key==="ArrowRight")showPhoto(pi+1);if(e.key==="ArrowLeft")showPhoto(pi-1)});
+dv.addEventListener("click",e=>{if(e.target===dv)dv.close()});
+let tx=null;img.addEventListener("touchstart",e=>{tx=e.touches[0].clientX},{passive:true});
+img.addEventListener("touchend",e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>40)showPhoto(pi+(d<0?1:-1));tx=null});
+
+// 送る
 const dlg=document.getElementById("dlg"),err=document.getElementById("err");
 document.getElementById("go").addEventListener("click",()=>{
-  document.getElementById("sellist").innerHTML=[...sel].map(id=>`<li>${esc(BOOKS.find(b=>b.id===id).name)}</li>`).join("");
+  if(!ENDPOINT){document.getElementById("selmsg").textContent="記名の受付はまだ準備中です。";return}
+  if(!sel.size){document.getElementById("selmsg").textContent="先に「欲しい」を押して選んでください。";return}
+  document.getElementById("sellist").innerHTML=[...sel].map(id=>{const x=byId(id);return `<li>${esc(x.name)}<span>${x.price?yen(x.price)+" 円":""}</span></li>`}).join("");
   err.textContent="";try{document.getElementById("nm").value=localStorage.getItem("bk-name")||""}catch(e){}
   dlg.showModal();});
-document.getElementById("cancel").addEventListener("click",()=>dlg.close());
+const closeDlg=()=>dlg.close();
+document.getElementById("cancel").addEventListener("click",closeDlg);
+document.getElementById("cancelx").addEventListener("click",closeDlg);
 document.getElementById("frm").addEventListener("submit",async e=>{
   e.preventDefault();const name=document.getElementById("nm").value.trim(),msg=document.getElementById("msg").value.trim();
   if(!name){err.textContent="名前を書いてください。";return}
-  const btn=document.getElementById("send");btn.disabled=true;btn.textContent="送信中…";err.textContent="";
-  const ids=[...sel].map(id=>({id,title:BOOKS.find(b=>b.id===id).name}));
+  const btn=document.getElementById("send");btn.setAttribute("aria-disabled","true");btn.textContent="送信中…";err.textContent="";
+  const ids=[...sel].map(id=>({id,title:byId(id).name}));
   try{const r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({name,msg,ids})});
     const j=await r.json();if(!j.ok)throw 0;
     ids.forEach(x=>{mine.add(x.id);counts[x.id]=(counts[x.id]||0)+1});sel.clear();
     try{localStorage.setItem("bk-mine",JSON.stringify([...mine]));localStorage.setItem("bk-name",name)}catch(e){}
     document.getElementById("msg").value="";dlg.close();render();loadCounts();
-    document.getElementById("selmsg").textContent="送信しました。Kenshinからの連絡を待ってください。";
-  }catch(x){err.textContent="送信できませんでした。少し時間をおいてもう一度試してください。"}
-  btn.disabled=false;btn.textContent="送る";});
-// gallery
-const gal=document.getElementById("gal"),strip=document.getElementById("strip");let gn=0;
-grid.addEventListener("click",e=>{const g=e.target.closest("[data-gal]");if(!g)return;const b=BOOKS.find(x=>x.id===g.dataset.gal);gn=b.n;
-  document.getElementById("gtitle").textContent=b.name;
-  strip.innerHTML=Array.from({length:b.n},(_,i)=>`<img src="img/${esc(b.id)}-${i+1}.jpg" alt="${esc(b.name)}の写真${i+1}" loading="lazy">`).join("");
-  gal.showModal();strip.scrollLeft=0;pos();});
-const step=d=>{strip.scrollBy({left:d*strip.clientWidth,behavior:"smooth"})};
-function pos(){const i=Math.round(strip.scrollLeft/Math.max(strip.clientWidth,1))+1;document.getElementById("gpos").textContent=`${i} / ${gn}`}
-strip.addEventListener("scroll",pos);
-document.getElementById("gprev").addEventListener("click",()=>step(-1));
-document.getElementById("gnext").addEventListener("click",()=>step(1));
-document.getElementById("gclose").addEventListener("click",()=>gal.close());
-gal.addEventListener("keydown",e=>{if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)});
-render();loadCounts();
+    document.getElementById("selmsg").textContent="送りました。Kenshin からの連絡を待ってください。";
+  }catch(x){err.textContent="送れませんでした。少し時間をおいて、もう一度送ってください。"}
+  btn.removeAttribute("aria-disabled");btn.textContent="送る";});
+renderSeg();render();loadCounts();
 }
 </script>
 </body>
