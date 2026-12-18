@@ -269,7 +269,7 @@
 .st button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .sold{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .sold input{font:400 16px/1.2 var(--font-jp);padding:8px;border:var(--line) solid var(--ink);background:var(--bg);color:var(--ink);min-width:0}
-.sold .who{flex:1 1 200px}.sold .yen{width:120px}
+.sold .who{flex:1 1 200px}.sold select{font:400 16px/1.2 var(--font-jp);padding:8px;border:var(--line) solid var(--ink);background:var(--bg);color:var(--ink)}.sold .yen{width:120px}
 .wants{margin-top:6px;font:400 12px/1.6 var(--font-jp)}
 .wants summary{cursor:pointer}
 .saved{font:400 12px/1 var(--font-jp);color:var(--state-ok-text)}
@@ -324,8 +324,8 @@ function render(){
     return `<article class="row" data-id="${esc(x.id)}">${x.img?`<img src="img/${esc(x.id)}-t.jpg" alt="" loading="lazy">`:`<div class="noimg">写真なし</div>`}
     <div><h2>${esc(x.name)}</h2><div class="sub">${x.price?`サイト ${yen(x.price)}円`:""}${x.mprice?` ・ メルカリ ${yen(x.mprice)}円`:""}${saved[x.id]?` ・ <span class="saved">${esc(saved[x.id])}</span>`:""}</div>
     <div class="st">${ST.map(([k,l])=>`<button data-st="${k}" aria-pressed="${s===k}">${l}</button>`).join("")}</div>
-    ${s==="sold"?(()=>{const via=viaOf(r);return `<div class="sold"><div class="st" style="margin-top:0"><button data-via="mercari" aria-pressed="${via==="mercari"}">メルカリ</button><button data-via="family" aria-pressed="${via==="family"}">身内</button></div>
-      ${via==="family"?`<input class="who" data-f="buyer" list="wl-${esc(x.id)}" value="${esc(r.buyer||"")}" placeholder="相手の名前（任意）"><datalist id="wl-${esc(x.id)}">${w.map(v=>`<option value="${esc(v.name)}"></option>`).join("")}</datalist>`:`<span class="who sub">メルカリで売れた</span>`}
+    ${s==="sold"?(()=>{const via=viaOf(r);return `<div class="sold"><label class="sub">売れた先</label><select class="via" data-via="1" aria-label="売れた先"><option value="mercari"${via==="mercari"?" selected":""}>メルカリ</option><option value="family"${via==="family"?" selected":""}>身内</option></select>
+      ${via==="family"?`<input class="who" data-f="buyer" list="wl-${esc(x.id)}" value="${esc(r.buyer||"")}" placeholder="相手の名前（任意）"><datalist id="wl-${esc(x.id)}">${w.map(v=>`<option value="${esc(v.name)}"></option>`).join("")}</datalist>`:""}
       <input class="yen" data-f="price" inputmode="numeric" value="${esc(r.price||"")}" placeholder="値段（円）"><button class="dm-btn" data-save="1">記録する</button></div>`})():""}
     ${w.length?`<details class="wants"><summary>希望 ${w.length} 人</summary>${w.map(v=>`<div>${esc(v.name)}${v.msg?` ／ ${esc(v.msg)}`:""}</div>`).join("")}</details>`:""}
     </div></article>`}).join(""):'<p class="sub" style="padding:14px 0">当てはまる物はありません。</p>'}
@@ -344,11 +344,12 @@ document.addEventListener("click",e=>{
     const x=ITEMS.find(x=>x.id===id),prevSt=stOf(x);
     if(st!=="sold"){setSt(id,st,"","");return}
     const via=prevSt==="mercari"?"mercari":"family";setSt(id,"sold",via==="mercari"?"メルカリ":"",defPrice(x,via));return}
-  if(t.dataset.via){const x=ITEMS.find(x=>x.id===id),old=viaOf(r),via=t.dataset.via;if(via===old)return;
-    const p=row.querySelector('[data-f=price]').value.replace(/[^\d]/g,"");
-    setSt(id,"sold",via==="mercari"?"メルカリ":"",(!p||p===defPrice(x,old))?defPrice(x,via):p);return}
   if(t.dataset.save){const bi=row.querySelector('[data-f=buyer]'),b=bi?bi.value.trim():"メルカリ",p=row.querySelector('[data-f=price]').value.replace(/[^\d]/g,"");setSt(id,"sold",b,p)}
 });
+document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.via)return;const row=t.closest(".row");if(!row)return;
+  const id=row.dataset.id,r=status[id]||{},x=ITEMS.find(x=>x.id===id),old=viaOf(r),via=t.value;if(via===old)return;
+  const p=row.querySelector('[data-f=price]').value.replace(/[^\d]/g,"");
+  setSt(id,"sold",via==="mercari"?"メルカリ":"",(!p||p===defPrice(x,old))?defPrice(x,via):p)});
 render();load();
 }
 </script>
