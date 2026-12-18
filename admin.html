@@ -299,6 +299,8 @@ const yen=n=>Number(n||0).toLocaleString("ja-JP");
 let KEY="";try{KEY=localStorage.getItem("bk-admin-key")||""}catch(e){}
 const m=location.hash.match(/^#k=([\w-]+)$/);if(m){KEY=m[1];try{localStorage.setItem("bk-admin-key",KEY)}catch(e){}history.replaceState(null,"",location.pathname)}
 let status={},wants={},tab="all",kind="all",loaded=false,saved={};
+const viaOf=r=>r&&r.buyer==="メルカリ"?"mercari":"family";
+const defPrice=(x,via)=>String((via==="mercari"?x.mprice:x.price)||x.price||x.mprice||"");
 const stOf=x=>(status[x.id]&&status[x.id].status)||x.def;
 async function post(body){const r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({key:KEY},body))});return r.json()}
 function keyArea(msg){document.getElementById("keyarea").innerHTML=`<div class="keybox"><input id="k" placeholder="合言葉" autocomplete="off"><button class="dm-btn dm-btn--primary" id="kgo">開く</button></div>${msg?`<p class="err">${esc(msg)}</p>`:""}`}
@@ -315,14 +317,16 @@ function render(){
   document.getElementById("kinds").innerHTML=KINDS.map(([k,l])=>`<button data-kind="${k}" aria-pressed="${kind===k}">${l}</button>`).join("");
   document.getElementById("tabs").innerHTML=[["all","すべて"],...ST].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${l}<span class="n">${cnt(k)}</span></button>`).join("");
   const sold=ITEMS.filter(x=>stOf(x)==="sold"),total=sold.reduce((a,x)=>a+(parseInt((status[x.id]||{}).price,10)||0),0);
-  document.getElementById("sum").innerHTML=`<div><b>${sold.length}</b><span>売れた数</span></div><div><b>${yen(total)}</b><span>売れた合計（円）</span></div><div><b>${ITEMS.filter(x=>stOf(x)==="mercari").length}</b><span>メルカリ出品中</span></div><div><b>${ITEMS.filter(x=>stOf(x)==="open").length}</b><span>サイトで募集中</span></div>`;
+  document.getElementById("sum").innerHTML=`<div><b>${sold.length}</b><span>売れた数</span></div><div><b>${yen(total)}</b><span>売れた合計（円）・ メルカリ ${sold.filter(x=>viaOf(status[x.id])==="mercari").length} 点／身内 ${sold.filter(x=>viaOf(status[x.id])!=="mercari").length} 点</span></div><div><b>${ITEMS.filter(x=>stOf(x)==="mercari").length}</b><span>メルカリ出品中</span></div><div><b>${ITEMS.filter(x=>stOf(x)==="open").length}</b><span>サイトで募集中</span></div>`;
   if(!loaded){document.getElementById("list").innerHTML="";return}
   const L=inKind.filter(x=>tab==="all"||stOf(x)===tab);
   document.getElementById("list").innerHTML=L.length?L.map(x=>{const s=stOf(x),r=status[x.id]||{},w=wants[x.id]||[];
     return `<article class="row" data-id="${esc(x.id)}">${x.img?`<img src="img/${esc(x.id)}-t.jpg" alt="" loading="lazy">`:`<div class="noimg">写真なし</div>`}
     <div><h2>${esc(x.name)}</h2><div class="sub">${x.price?`サイト ${yen(x.price)}円`:""}${x.mprice?` ・ メルカリ ${yen(x.mprice)}円`:""}${saved[x.id]?` ・ <span class="saved">${esc(saved[x.id])}</span>`:""}</div>
     <div class="st">${ST.map(([k,l])=>`<button data-st="${k}" aria-pressed="${s===k}">${l}</button>`).join("")}</div>
-    ${s==="sold"?`<div class="sold"><input class="who" data-f="buyer" value="${esc(r.buyer||"")}" placeholder="売れた先（名前、またはメルカリ）"><input class="yen" data-f="price" inputmode="numeric" value="${esc(r.price||"")}" placeholder="値段（円）"><button class="dm-btn" data-save="1">記録する</button></div>`:""}
+    ${s==="sold"?(()=>{const via=viaOf(r);return `<div class="sold"><div class="st" style="margin-top:0"><button data-via="mercari" aria-pressed="${via==="mercari"}">メルカリ</button><button data-via="family" aria-pressed="${via==="family"}">身内</button></div>
+      ${via==="family"?`<input class="who" data-f="buyer" list="wl-${esc(x.id)}" value="${esc(r.buyer||"")}" placeholder="相手の名前（任意）"><datalist id="wl-${esc(x.id)}">${w.map(v=>`<option value="${esc(v.name)}"></option>`).join("")}</datalist>`:`<span class="who sub">メルカリで売れた</span>`}
+      <input class="yen" data-f="price" inputmode="numeric" value="${esc(r.price||"")}" placeholder="値段（円）"><button class="dm-btn" data-save="1">記録する</button></div>`})():""}
     ${w.length?`<details class="wants"><summary>希望 ${w.length} 人</summary>${w.map(v=>`<div>${esc(v.name)}${v.msg?` ／ ${esc(v.msg)}`:""}</div>`).join("")}</details>`:""}
     </div></article>`}).join(""):'<p class="sub" style="padding:14px 0">当てはまる物はありません。</p>'}
 async function setSt(id,st,buyer,price){
@@ -337,8 +341,13 @@ document.addEventListener("click",e=>{
   if(t.dataset.tab){tab=t.dataset.tab;render();return}
   const row=t.closest(".row");if(!row)return;const id=row.dataset.id,r=status[id]||{};
   if(t.dataset.st){const st=t.dataset.st;if(st===((status[id]||{}).status||ITEMS.find(x=>x.id===id).def))return;
-    const x=ITEMS.find(x=>x.id===id);setSt(id,st,st==="sold"?r.buyer:"",st==="sold"?(r.price||String(x.mprice||x.price||"")):"");return}
-  if(t.dataset.save){const b=row.querySelector('[data-f=buyer]').value.trim(),p=row.querySelector('[data-f=price]').value.replace(/[^\d]/g,"");setSt(id,"sold",b,p)}
+    const x=ITEMS.find(x=>x.id===id),prevSt=stOf(x);
+    if(st!=="sold"){setSt(id,st,"","");return}
+    const via=prevSt==="mercari"?"mercari":"family";setSt(id,"sold",via==="mercari"?"メルカリ":"",defPrice(x,via));return}
+  if(t.dataset.via){const x=ITEMS.find(x=>x.id===id),old=viaOf(r),via=t.dataset.via;if(via===old)return;
+    const p=row.querySelector('[data-f=price]').value.replace(/[^\d]/g,"");
+    setSt(id,"sold",via==="mercari"?"メルカリ":"",(!p||p===defPrice(x,old))?defPrice(x,via):p);return}
+  if(t.dataset.save){const bi=row.querySelector('[data-f=buyer]'),b=bi?bi.value.trim():"メルカリ",p=row.querySelector('[data-f=price]').value.replace(/[^\d]/g,"");setSt(id,"sold",b,p)}
 });
 render();load();
 }
